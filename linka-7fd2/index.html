@@ -1,41 +1,48 @@
-<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Linka z pokoje • Orfeus</title><style>*{box-sizing:border-box}html{background:#101b22;color:#e8e7dd;font:17px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}body{margin:0 auto;max-width:680px;padding:20px clamp(14px,4vw,36px) 42px}header,footer,.tag{font:12px/1.6 monospace;letter-spacing:1.5px;text-transform:uppercase}header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #45535a}footer{margin-top:42px;border-top:1px solid #45535a;border-bottom:0;color:#a6b6bb}.tag,b,h3,small{color:#f3be72}.tag{margin:34px 0 9px}h1,h2{font:normal clamp(32px,7vw,50px)/1.07 Georgia,serif;letter-spacing:-.7px;margin:12px 0 26px}h2{font-size:30px}button,input{font:inherit;padding:12px 18px;border:0;border-radius:8px;margin:4px 4px 4px 0;background:#f3be72;color:#16232a;max-width:100%}button,summary{cursor:pointer;font-weight:600}button:disabled{opacity:.42}details{margin:16px 0;background:#1b2b35;padding:15px;border-radius:9px}details details{background:#263b47}summary{font-size:16px}summary+*,article{margin-top:14px}article{padding:0 0 0 16px;border-left:3px solid #efb162}img{width:128px;border:5px solid white;box-shadow:2px 6px 12px #0005;transform:rotate(-2deg)}.sheet{padding:clamp(16px,5vw,36px);background:#f2eee2;color:#1c313d;border-radius:3px;font:19px/1.55 Georgia,serif}.sheet b{color:#954428;font:600 16px/1.4 system-ui}video{width:100%;border-radius:8px}#gate{text-align:center;background:#1c313c;padding:22px;border-radius:25px}#pin{width:100%;text-align:center;letter-spacing:.5em;background:#101b22;color:white;font-size:26px}#gate button{width:100%}label{display:block;padding:18px 0}#verdict{width:20px;height:20px;vertical-align:middle}</style><body><header><span>DC / 001</span><span>Vila Orfeus · Děčín</span></header><main><div class="tag">A / H01</div><h1>Linka z pokoje</h1><p>13. 11. 2026 &nbsp; / &nbsp; 23.05 &nbsp; · &nbsp; Recepce / Červená obálka</p><div id=a></div><h2 style="font-size:1.3em">Led do baru</h2><p>23.21.24 · Bar volá recepci</p><div id=third></div></main><footer><span>Poslední host</span><span>DC 001 / 26</span></footer><script>
-const el=id=>document.getElementById(id),decode=s=>new TextDecoder().decode(Uint8Array.from(atob(s),x=>x.charCodeAt(0))),syn=window.speechSynthesis;
-let seq=0,active;
-function stop(){seq++;if(syn)syn.cancel()}
-function call(box,rows){
- box.innerHTML='<button>Přehrát hovor</button><button>Stop</button><article aria-live=polite></article><details><summary>Přepis</summary>'+rows.map(([n,s])=>'<p><b>'+n+'</b> '+s+'</p>').join('')+'</details>';
- let out=box.querySelector('article');box.children[1].onclick=stop;
- box.children[0].onclick=()=>{stop();let id=seq,i=0;
- function next(){if(seq!==id||i>=rows.length)return;let [n,s]=rows[i++];out.textContent=n+' · '+s;
- let voices=syn?syn.getVoices().filter(v=>v.lang.startsWith('cs')):[];
- if(!voices.length){out.textContent+=' (Pouze titulky)';setTimeout(next,1300+s.length*55);return}
- let u=active=new SpeechSynthesisUtterance(s);u.lang='cs-CZ';u.voice=voices[n==='Richard'?0:voices.length-1];u.pitch=n==='Richard'?0.82:1.12;u.rate=.97;u.onend=()=>setTimeout(next,350);u.onerror=()=>{if(id===seq)out.textContent+=' · Hlas se nepodařilo spustit. Otevři přepis.'};syn.speak(u)}
- next()}}
-function renderRecording(container, number, base) {
- const records = [[["Nikola", "Recepce Orfeus, dobrý večer."], ["Richard", "Dobrý večer, tady Vágner. Našla byste mi ještě jednu červenou obálku?"], ["Nikola", "Určitě. Ta, co jsem vám dala, byla malá?"], ["Richard", "Ne, ta je na stole pro syna. Do té druhé potřebuju dát osmnáct fotek. Vezměte ji prosím po schodech. Jakmile přijede výtah, už nahoru nechoďte."], ["Nikola", "Dobře. A co mám ráno vyřídit galerii?"], ["Richard", "Že v osm zavolám do Podmokel sám. Ať zatím nic nevěší."], ["Nikola", "Napíšu jim to. Dobrou noc, pane Vágnere."], ["Richard", "Děkuju. Dobrou noc."]], [], [["Radek", "Niki, pošleš mi do baru ještě led?"], ["Nikola", "Jo, vím o tom."], ["Radek", "Díky, ahoj."], ["Nikola", "Ahoj."]]];
- const rows = records[number-1];
- const audio = document.createElement('audio');
- audio.controls = true;
- audio.preload = 'metadata';
- audio.style.maxWidth = '100%';
- audio.setAttribute('aria-label','Hovor '+number);
- const note = document.createElement('details');
- const label = document.createElement('summary');
- label.textContent = number===1 ? 'Obsah hovoru' : 'Přepis hovoru';
- note.append(label);
- if(number===1){
-  const summary=document.createElement('p');
-  summary.textContent='Richard žádá druhou červenou obálku na osmnáct fotografií. První má na stole pro syna. Recepční má po příjezdu výtahu zůstat dole. V osm chce sám zavolat do galerie v Podmoklech.';
-  note.append(summary);
- }else{
-  rows.forEach(([who,line])=>{const p=document.createElement('p'); const b=document.createElement('b'); b.textContent=who+' · ';p.append(b,line);note.append(p)});
- }
- const fallback=document.createElement('div');
- audio.addEventListener('error',()=>{audio.hidden=true;call(fallback,rows);fallback.querySelector('button').textContent='Přečíst dialog';note.hidden=true;},{once:true});
- audio.addEventListener('play',()=>{stop();document.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause()})});
- container.replaceChildren(audio,note,fallback);
- audio.src=base+number+'.mp3';
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Záznamník ústředny · Vila Orfeus</title>
+<style>
+*{box-sizing:border-box}html{background:#202b29;color:#202b29;font:16px/1.5 system-ui,sans-serif}body{margin:0;padding:clamp(12px,4vw,48px) 12px 40px;background:radial-gradient(ellipse at 50% 10%,#48544c,transparent 70%);min-height:100vh}
+main{width:min(650px,100%);margin:auto}header{color:#f7f1df;margin:0 6px 21px}header p,.label,time,.status,.stamp,.counter{font-family:ui-monospace,monospace}header p,.label,.stamp{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase}h1{font:normal clamp(31px,6vw,48px)/1.08 Georgia,serif;margin:8px 0}
+.deck{border:2px solid #a9a698;border-bottom:6px solid #797b71;border-radius:18px;background:linear-gradient(115deg,#dbd7c6,#b6b7a9);box-shadow:0 12px 25px #0e17165c;padding:clamp(15px,4vw,29px)}
+.plate{display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:12px}.grille{width:26%;height:13px;border-radius:3px;background:repeating-linear-gradient(90deg,#50584f 0 2px,transparent 2px 6px)}
+.window{margin:14px 0;background:#142522;border:4px solid #586056;border-radius:9px;color:#dcdebd;box-shadow:inset 0 3px 12px #070d0c;padding:16px clamp(13px,4vw,24px)}
+.status{font-size:.75rem;color:#c9d7bb;display:flex;align-items:center;gap:8px}.status:before{content:"";width:8px;height:8px;border-radius:100%;background:#697c6e}.playing .status:before{background:#ffc876;box-shadow:0 0 7px #ffc876}
+.tape{height:80px;display:flex;align-items:center;justify-content:space-between;position:relative;margin:4px auto;max-width:320px}.tape:before{content:"";position:absolute;inset:10px 24px;border:2px solid #776f5d;border-radius:50px}.reel{position:relative;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;border:5px solid #504b41;background:repeating-conic-gradient(#a6ad95 0 38deg,#283832 38deg 60deg);animation:spin 4s linear infinite paused}.reel:after{content:"";width:17px;height:17px;border-radius:100%;background:#1b2926;border:5px solid #b5b79e}.playing .reel{animation-play-state:running}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.reel{animation:none}}
+h2{font-size:clamp(20px,4vw,27px);margin:8px 0 0}.counter{font-size:.88rem;color:#d9d4b8;font-variant-numeric:tabular-nums}.progress{display:flex;align-items:center;gap:12px;margin:5px 0}.progress input{flex:1;min-width:0;width:100%;accent-color:#e4b979;height:28px}.transport{display:flex;gap:8px}.transport button{border:1px solid #737467;border-bottom:4px solid #62665b;border-radius:5px;background:#ebe6d7;color:#27342f;padding:10px 17px;font:650 .94rem system-ui;cursor:pointer}.transport #toggle{background:#a84930;border-color:#783320;color:white;min-width:130px}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #bd7624;outline-offset:3px}
+.log{background:#f6f1e2;padding:clamp(16px,4vw,28px);margin:18px 4px 0;box-shadow:2px 4px 10px #121d1945}.log header{color:inherit;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.log h2{margin:0;font:normal 25px Georgia,serif}.stamp{color:#754732}.track{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:0;border-top:1px solid #c8c3b0;background:none;color:inherit;padding:12px 8px;cursor:pointer}.track[aria-pressed=true]{background:#e5e2ce;box-shadow:inset 3px 0 #915039}.track span{font-size:1rem;font-weight:650}.track small{display:block;font:.83rem system-ui;color:#49584f}.track time{font-size:.86rem}details{margin-top:12px;border-top:1px dashed #aaa58d;padding-top:12px}summary{cursor:pointer;font-weight:650}details p{font-size:.95rem}#error{color:#722d20}#error:empty{display:none}
+</style></head><body><main><header><p>Vila Orfeus · recepce</p><h1>Záznamník ústředny</h1></header>
+<section class="deck" aria-label="Přehrávač hovorů"><div class="plate"><span class="label">Telefonní ústředna</span><span class="grille" aria-hidden="true"></span></div>
+<div class="window"><div class="status" id="status" role="status">Připraveno</div><div class="tape" aria-hidden="true"><i class="reel"></i><i class="reel"></i></div><h2 id="title">Červená obálka</h2><div class="progress"><input id="seek" type="range" min="0" max="0" value="0" step=".1" aria-label="Pozice v nahrávce"><span class="counter" id="clock">0:00 / –:––</span></div></div>
+<div class="transport"><button id="toggle">▶ Přehrát</button><button id="rewind">Od začátku</button></div><audio id="audio" preload="metadata" src="1.mp3"></audio><p id="error" role="alert"></p></section>
+<section class="log"><header><h2>Kniha spojení</h2><span class="stamp">13. 11. 2026</span></header>
+<button class="track" aria-pressed="true"><time>23:05:03</time><span>Červená obálka<small>Apartmá 23 → Recepce</small></span></button>
+<button class="track" aria-pressed="false"><time>23:21:24</time><span>Led do baru<small>Bar → Recepce</small></span></button>
+<details id="notes"><summary>Obsah vybraného hovoru</summary><p id="desc"></p></details></section></main>
+<script>
+const byId=id=>document.getElementById(id);
+const audio=byId('audio'), seek=byId('seek'), buttons=[...document.querySelectorAll('.track')];
+const records=[
+ {file:'1.mp3',title:'Červená obálka',note:'Richard žádá druhou červenou obálku na osmnáct fotek. První nechal na stole pro syna. S Nikolou se domlouvá na předání a na vzkazu pro galerii v Podmoklech.'},
+ {file:'3.mp3',title:'Led do baru',note:'Radek volá z baru na recepci kvůli ledu. Nikola mu potvrzuje, že o požadavku ví.'}
+];
+let selected=0;
+function time(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+function progress(){
+ const ready=Number.isFinite(audio.duration)&&audio.duration>0;
+ seek.disabled=!ready;seek.max=ready?audio.duration:0;seek.value=audio.currentTime;
+ byId('clock').textContent=time(audio.currentTime)+' / '+(ready?time(audio.duration):'–:––');
 }
-
-if(syn)syn.getVoices();renderRecording(el('a'),1,'./');renderRecording(el('third'),3,'./');
+function state(text){byId('status').textContent=text;document.body.classList.toggle('playing',!audio.paused&&!audio.ended);byId('toggle').textContent=audio.paused?'▶ Přehrát':'Ⅱ Pauza'}
+function error(){state('Nahrávka nedostupná');byId('error').textContent='Zvuk se nepodařilo načíst. Dole v knize spojení můžeš otevřít obsah hovoru.'}
+async function play(){try{byId('error').textContent='';await audio.play()}catch(e){if(e.name!=='AbortError')error()}}
+buttons.forEach((b,i)=>b.onclick=()=>{
+ if(selected!==i){audio.pause();selected=i;audio.src=records[i].file;byId('title').textContent=records[i].title;byId('desc').textContent=records[i].note;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));byId('notes').open=false;progress()}
+ play();
+});
+byId('toggle').onclick=()=>audio.paused?play():audio.pause();
+byId('rewind').onclick=()=>{if(audio.readyState)audio.currentTime=0;progress()};
+seek.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value)};
+audio.onplaying=()=>state('Přehrávání');audio.onpause=()=>state(audio.ended?'Konec záznamu':'Pozastaveno');audio.onended=()=>state('Konec záznamu');audio.onerror=error;
+audio.ontimeupdate=audio.ondurationchange=audio.onloadedmetadata=progress;
+byId('desc').textContent=records[0].note;progress();
 </script></body></html>
