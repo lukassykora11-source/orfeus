@@ -18,6 +18,32 @@ function call(box,rows){
  if(!voices.length){out.textContent+=' (Pouze titulky)';setTimeout(next,1300+s.length*55);return}
  let u=active=new SpeechSynthesisUtterance(s);u.lang='cs-CZ';u.voice=voices[n==='Richard'?0:voices.length-1];u.pitch=n==='Richard'?0.82:1.12;u.rate=.97;u.onend=()=>setTimeout(next,350);u.onerror=()=>{if(id===seq)out.textContent+=' · Hlas se nepodařilo spustit. Otevři přepis.'};syn.speak(u)}
  next()}}
+function renderRecording(container, number, base) {
+ const records = [[["Nikola", "Recepce Orfeus, dobrý večer."], ["Richard", "Dobrý večer, tady Vágner. Našla byste mi ještě jednu červenou obálku?"], ["Nikola", "Určitě. Ta, co jsem vám dala, byla malá?"], ["Richard", "Ne, ta je na stole pro syna. Do té druhé potřebuju dát osmnáct fotek. Vezměte ji prosím po schodech. Jakmile přijede výtah, už nahoru nechoďte."], ["Nikola", "Dobře. A co mám ráno vyřídit galerii?"], ["Richard", "Že v osm zavolám do Podmokel sám. Ať zatím nic nevěší."], ["Nikola", "Napíšu jim to. Dobrou noc, pane Vágnere."], ["Richard", "Děkuju. Dobrou noc."]], [["Richard", "Terezo, máš ještě otevřený ten sken?"], ["Tereza", "Počkej… Mám. Chceš přední stranu, nebo zadní?"], ["Richard", "Terezo, vidíš na rubu té fotky dole ten nápis?"], ["Tereza", "Jo. Marie Koutná, Děčín, rok devatenáct set osmdesát šest."], ["Richard", "Přečti mi ještě jednou ten rok."], ["Tereza", "Osmdesát šest. Richarde, co se děje?"], ["Richard", "Takže jsem se nespletl. Ten člověk mi prodal celé album jako vlastní práci."], ["Tereza", "Mám přijít nahoru?"], ["Richard", "Ne. Už slyším výtah. Vyřídím si to sám."], ["Tereza", "Dobře. Tak zatím."], ["Richard", "Zatím, Terezo."]], [["Radek", "Niki, pošleš mi do baru ještě led?"], ["Nikola", "Jo, vím o tom."], ["Radek", "Díky, ahoj."], ["Nikola", "Ahoj."]]];
+ const rows = records[number-1];
+ const audio = document.createElement('audio');
+ audio.controls = true;
+ audio.preload = 'metadata';
+ audio.style.maxWidth = '100%';
+ audio.setAttribute('aria-label','Hovor '+number);
+ const note = document.createElement('details');
+ const label = document.createElement('summary');
+ label.textContent = number===1 ? 'Obsah hovoru' : 'Přepis hovoru';
+ note.append(label);
+ if(number===1){
+  const summary=document.createElement('p');
+  summary.textContent='Richard žádá druhou červenou obálku na osmnáct fotografií. První má na stole pro syna. Recepční má po příjezdu výtahu zůstat dole. V osm chce sám zavolat do galerie v Podmoklech.';
+  note.append(summary);
+ }else{
+  rows.forEach(([who,line])=>{const p=document.createElement('p'); const b=document.createElement('b'); b.textContent=who+' · ';p.append(b,line);note.append(p)});
+ }
+ const fallback=document.createElement('div');
+ audio.addEventListener('error',()=>{audio.hidden=true;call(fallback,rows);fallback.querySelector('button').textContent='Přečíst dialog';note.hidden=true;},{once:true});
+ audio.addEventListener('play',()=>{stop();document.querySelectorAll('audio').forEach(other=>{if(other!==audio)other.pause()})});
+ container.replaceChildren(audio,note,fallback);
+ audio.src=base+number+'.mp3';
+}
+
 if(syn)syn.getVoices();const dataRows=[["Zpr\u00e1vy", "21.10   \u2022   Koordin\u00e1torka", "Vzkaz v pen\u011b\u017eence je ode m\u011b. P\u0159ehni pap\u00edr podle n\u00e1vodu a nech ho na t\u00e1cu. Dokud se nezav\u0159e seznam, nesm\u00ed se jm\u00e9na dostat ven."], ["Zpr\u00e1vy", "21.13   \u2022   Richard", "Pos\u00edl\u00e1m ti fotku t\u00e1cu. Jako mal\u00fd jsem tyhle pt\u00e1\u010dky skl\u00e1dal s m\u00e1mou. Pros\u00edm bez jm\u00e9na i po skon\u010den\u00ed."], ["Po\u0161ta", "21.28   \u2022   D\u00edlny d\u011btem", "Recep\u010dn\u00ed p\u0159evzala v 21.17. P\u0159ihl\u00e1\u0161ka z mosazn\u00e9ho t\u00e1cu je v uzav\u0159en\u00e9 schr\u00e1nce. \u010c\u00e1stka se vypo\u010d\u00edt\u00e1 z dokladu. V baru se dnes nic nav\u00edc neplat\u00ed."], ["Po\u0161ta", "22.38   \u2022   Galerie Pr\u016fchod", "Na \u017e\u00e1dost va\u0161\u00ed asistentky jsme pozastavili odesl\u00e1n\u00ed protokolu. Pot\u0159ebujeme do r\u00e1na rozhodnut\u00ed, zda m\u00e1me pokra\u010dovat v instalaci."], ["Pozn\u00e1mky", "22.51   \u2022   Koncept", "Dv\u011b r\u016fzn\u00e9 osmn\u00e1ctky. Ov\u011b\u0159it form\u00e1t a rub sedmi\u010dky. Nevolat do galerie d\u0159\u00edv ne\u017e v osm."], ["Kalend\u00e1\u0159", "14. 11.   \u2022   Sobota", "06.40   K\u00e1va a noviny na pokoj.   /   08.00   Galerie.   /   09.30   Kontrola pokladny."]],titles=["20.46   P\u0159\u00e1n\u00ed", "21.08   Dv\u011b k\u00e1vy", "21.12   Na t\u00e1cu", "21.31   D\u00e9\u0161\u0165 v D\u011b\u010d\u00edn\u011b"],apps=['Zprávy','Pošta','Poznámky','Kalendář','Fotky','Hovory'];
 const icons=[
  '<path d="M5 5h14v10H9l-4 4z"/><path d="M8 9h8"/>',
@@ -43,7 +69,7 @@ function desk(){
 }
 function shot(i){return '<div class=shot style="background-position:'+i%2*100+'% '+Math.floor(i/2)*100+'%"></div>'+titles[i]}
 function openApp(i){stop();el('device').dataset.screen='app';el('phone').innerHTML='<button onclick="desk()">‹ Plocha</button> <b>'+apps[i]+'</b><div id=panel></div>';let p=el('panel');
-if(i===5){p.innerHTML='<p>23.05 • Recepce</p><div id=rec1></div><p>23.14 • Tereza</p><div id=rec2></div>';call(el('rec1'),[["Recepce", "Orfeus, u telefonu Nikola."], ["Richard", "Tady V\u00e1gner. Sle\u010dno, p\u0159inesla byste mi je\u0161t\u011b jednu \u010dervenou ob\u00e1lku?"], ["Recepce", "Tu prvn\u00ed u\u017e m\u00e1te plnou?"], ["Richard", "Ta prvn\u00ed je na stole pro syna. Druhou pot\u0159ebuju na osmn\u00e1ct fotek. A\u017e p\u0159ijede v\u00fdtah, u\u017e nahoru necho\u010fte."], ["Recepce", "M\u00e1m tu nechat vzkaz pro r\u00e1no?"], ["Richard", "Ano. V osm vol\u00e1m do galerie v Podmoklech. A\u0165 zat\u00edm nic nev\u011b\u0161\u00ed."]]);call(el('rec2'),JSON.parse(decode('W1siUmljaGFyZCIsICJUZXJlem8sIHZpZFx1MDBlZFx1MDE2MSBuYSBydWJ1IHRcdTAwZTkgZm90a3kgZG9sZSB0ZW4gblx1MDBlMXBpcz8iXSwgWyJUZXJlemEiLCAiSm8uIE1hcmllIEtvdXRuXHUwMGUxLCBEXHUwMTFiXHUwMTBkXHUwMGVkbiwgcm9rIGRldmF0ZW5cdTAwZTFjdCBzZXQgb3NtZGVzXHUwMGUxdCBcdTAxNjFlc3QuIl0sIFsiUmljaGFyZCIsICJUYWtcdTAxN2VlIGpzZW0gc2UgbmVzcGxldGwuIFRlbiBcdTAxMGRsb3ZcdTAxMWJrIG1pIHByb2RhbCBjZWxcdTAwZTkgYWxidW0gamFrbyB2bGFzdG5cdTAwZWQgcHJcdTAwZTFjaS4iXSwgWyJUZXJlemEiLCAiTVx1MDBlMW0gcFx1MDE1OWlqXHUwMGVkdCBuYWhvcnU/Il0sIFsiUmljaGFyZCIsICJOZS4gVVx1MDE3ZSBzbHlcdTAxNjFcdTAwZWRtIHZcdTAwZmR0YWguIFZ5XHUwMTU5XHUwMGVkZFx1MDBlZG0gc2kgdG8gc1x1MDBlMW0uIl1d')))}
+if(i===5){p.innerHTML='<p>23.05 • Recepce</p><div id=rec1></div><p>23.14 • Tereza</p><div id=rec2></div>';renderRecording(el('rec1'),1,'../linka-7fd2/');renderRecording(el('rec2'),2,'../linka-7fd2/');}
 else if(i===4)p.innerHTML='<div id=album>'+titles.map((t,j)=>'<button onclick="zoomShot('+j+')">'+shot(j)+'</button>').join('')+'</div>';
 else p.innerHTML=dataRows.filter(r=>r[0]===apps[i]).map(r=>'<div class=bubble><small>'+r[1]+'</small>'+r[2]+'</div>').join('')}
 function zoomShot(j){el('panel').innerHTML=shot(j)+'<br><button onclick="openApp(4)">Všechny fotky</button>'}
